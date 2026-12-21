@@ -1,47 +1,47 @@
 name: Build HS Gaming Booster APK
 
+name: Build HS Gaming Booster APK
+
 on:
-workflow_dispatch:
-push:
-branches:
-- main
+  workflow_dispatch:
+  push:
+    branches:
+      - main
 
 jobs:
-build:
-runs-on: ubuntu-latest
+  build:
+    runs-on: ubuntu-latest
 
-steps:
-  - name: Checkout
-    uses: actions/checkout@v4
+    steps:
+      - name: Download Project
+        uses: actions/checkout@v4
 
-  - name: Set up Java
-    uses: actions/setup-java@v4
-    with:
-      distribution: temurin
-      java-version: '17'
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
 
-  - name: Set up Android SDK
-    uses: android-actions/setup-android@v3
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
 
-  - name: Install Android SDK
-    run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - name: Extract ZIP
+        run: |
+          mkdir project
+          unzip -o HS-GAME-BOOSTER-project.zip -d project
 
-  - name: Extract Android project
-    run: unzip -o HS-GAME-BOOSTER-project.zip -d project
+      - name: Find Android Project
+        run: |
+          PROJECT_DIR=$(dirname "$(find project -name settings.gradle.kts | head -1)")
+          echo "PROJECT_DIR=$PROJECT_DIR" >> $GITHUB_ENV
 
-  - name: Set up Gradle
-    uses: gradle/actions/setup-gradle@v4
-    with:
-      gradle-version: '8.9'
+      - name: Build APK
+        run: |
+          cd "$PROJECT_DIR"
+          gradle assembleDebug
 
-  - name: Build APK
-    run: |
-      PROJECT_DIR=$(dirname "$(find project -name settings.gradle.kts -print -quit)")
-      cd "$PROJECT_DIR"
-      gradle assembleDebug
-
-  - name: Upload APK
-    uses: actions/upload-artifact@v4
-    with:
-      name: HS-Gaming-Booster-APK
-      path: project/**/build/outputs/apk/debug/*.apk
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: HS-Gaming-Booster
+          path: project/**/build/outputs/apk/debug/*.apk
