@@ -1,7 +1,5 @@
 name: Build HS Gaming Booster APK
 
-name: Build HS Gaming Booster APK
-
 on:
   workflow_dispatch:
   push:
