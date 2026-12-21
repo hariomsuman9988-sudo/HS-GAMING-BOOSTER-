@@ -21,16 +21,22 @@ jobs:
           java-version: '17'
 
       - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
+        with:
+          accept-android-sdk-licenses: true
 
       - name: Extract ZIP
         run: |
-          mkdir project
+          mkdir -p project
           unzip -o HS-GAME-BOOSTER-project.zip -d project
 
       - name: Find Android Project
         run: |
           PROJECT_DIR=$(dirname "$(find project -name settings.gradle.kts | head -1)")
+          if [ -z "$PROJECT_DIR" ] || [ "$PROJECT_DIR" = "." ]; then
+            echo "Android project not found!"
+            exit 1
+          fi
           echo "PROJECT_DIR=$PROJECT_DIR" >> $GITHUB_ENV
 
       - name: Build APK
@@ -43,3 +49,4 @@ jobs:
         with:
           name: HS-Gaming-Booster
           path: project/**/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
